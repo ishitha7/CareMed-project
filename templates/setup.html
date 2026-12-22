@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Setup | CareMed{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <h1>Welcome to CareMed</h1>
+        <p>Create your administrator account to get started.</p>
+        <form method="POST">
+
+            <label>Username</label>
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter username"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Create password"
+                minlength="8"
+                required
+            >
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CareMed{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Welcome, {{ session.get('username') }}!</p>
+    </div>
+
+    <a href="{{ url_for('add_resident') }}" class="primary-btn">
+        + Add Resident
+    </a>
+</div>
+
+<!-- Summary Cards -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <h3>Total Residents</h3>
+        <p>{{ residents|length }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending Reminders</h3>
+        <p>{{ reminders|length }}</p>
+    </div>
+
+</div>
+
+
+<!-- Medication Reminders -->
+
+<section class="section-card">
+
+    <h2>Medication Reminders</h2>
+
+    {% if reminders %}
+
+        {% for item in reminders %}
+
+            <div class="reminder-item">
+
+                <div>
+                    <h3>{{ item.medicine }}</h3>
+                    <p>Resident: {{ item.resident }}</p>
+                    <p>Scheduled: {{ item.time }}</p>
+                </div>
+
+                <span class="status-badge
+                    {% if item.status == 'Overdue' %}
+                        overdue
+                    {% else %}
+                        due-soon
+                    {% endif %}">
+                    {{ item.status }}
+                </span>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p class="empty-message">
+            No pending medication reminders.
+        </p>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Resident List -->
+
+<section class="section-card">
+
+    <h2>Residents</h2>
+
+    {% if residents %}
+
+        <div class="resident-list">
+
+            {% for resident in residents %}
+
+                <a href="{{ url_for(
+                    'resident_detail',
+                    resident_id=resident.id
+                ) }}" class="resident-item">
+
+                    <div>
+                        <h3>{{ resident.name }}</h3>
+                        <p>Room: {{ resident.room_number or 'Not assigned' }}</p>
+                    </div>
+
+                    <span>View Profile →</span>
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p class="empty-message">
+            No residents registered yet.
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

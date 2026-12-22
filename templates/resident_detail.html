@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Resident Profile | CareMed{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>{{ resident.name }}</h1>
+        <p>Resident ID: {{ resident.id }}</p>
+    </div>
+
+    <div style="display: flex; gap: 10px; align-items: center;">
+
+        <a href="{{ url_for('dashboard') }}" class="secondary-btn">
+            Back to Dashboard
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('archive_resident', resident_id=resident.id) }}">
+
+            <button type="submit" class="danger-btn">
+                Archive Resident
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- Resident Information -->
+
+<section class="section-card">
+
+    <h2>Resident Information</h2>
+
+    <div class="details-grid">
+
+        <div>
+            <strong>Age</strong>
+            <p>{{ resident.age or 'Not provided' }}</p>
+        </div>
+
+        <div>
+            <strong>Room Number</strong>
+            <p>{{ resident.room_number or 'Not assigned' }}</p>
+        </div>
+
+        <div>
+            <strong>Contact</strong>
+            <p>{{ resident.contact or 'Not provided' }}</p>
+        </div>
+
+        <div>
+            <strong>Additional Notes</strong>
+            <p>{{ resident.notes or 'None' }}</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Add Medicine -->
+
+<section class="section-card">
+
+    <h2>Add Medication</h2>
+
+    <form method="POST"
+          action="{{ url_for('add_medicine', resident_id=resident.id) }}">
+
+        <label>Medicine Name</label>
+        <input type="text" name="medicine_name" required>
+
+        <label>Purpose</label>
+        <input type="text" name="purpose">
+
+        <label>Dosage</label>
+        <input type="text" name="dosage"
+               placeholder="As prescribed">
+
+        <label>Scheduled Time</label>
+        <input type="time" name="schedule_time" required>
+
+        <label>Instructions</label>
+        <textarea name="instructions"
+                  placeholder="Enter instructions"></textarea>
+
+        <button type="submit">Add Medicine</button>
+
+    </form>
+
+</section>
+
+
+<!-- Medication Schedule -->
+
+<section class="section-card">
+
+    <h2>Medication Schedule</h2>
+
+    {% if medications %}
+
+        {% for medicine in medications %}
+
+            <div class="medicine-card">
+
+                <h3>{{ medicine.medicine_name }}</h3>
+
+                <p><strong>Purpose:</strong>
+                    {{ medicine.purpose or 'Not specified' }}
+                </p>
+
+                <p><strong>Dosage:</strong>
+                    {{ medicine.dosage or 'Not specified' }}
+                </p>
+
+                <p><strong>Scheduled Time:</strong>
+                    {{ medicine.schedule_time.strftime('%H:%M') }}
+                </p>
+
+                <p><strong>Instructions:</strong>
+                    {{ medicine.instructions or 'None' }}
+                </p>
+
+                {% if medicine.active %}
+
+                    <div class="medicine-actions">
+
+                        <form method="POST"
+                              action="{{ url_for('record_medicine', medication_id=medicine.id) }}">
+
+                            <input type="hidden" name="status"
+                                   value="Given">
+
+                            <input type="text" name="note"
+                                   placeholder="Optional note">
+
+                            <button type="submit">
+                                Mark Given
+                            </button>
+
+                        </form>
+
+                        <form method="POST"
+                              action="{{ url_for('record_medicine', medication_id=medicine.id) }}">
+
+                            <input type="hidden" name="status"
+                                   value="Missed">
+
+                            <input type="text" name="note"
+                                   placeholder="Reason or note">
+
+                            <button type="submit" class="danger-btn">
+                                Mark Missed
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% else %}
+
+                    <p>Inactive schedule</p>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No medicines added yet.</p>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Medication History -->
+
+<section class="section-card">
+
+    <h2>Medication History</h2>
+
+    {% if history %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Medicine</th>
+                        <th>Scheduled Time</th>
+                        <th>Status</th>
+                        <th>Staff</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in history %}
+
+                        <tr>
+                            <td>{{ record.log_date }}</td>
+
+                            <td>{{ record.medicine_name }}</td>
+
+                            <td>
+                                {{ record.scheduled_time.strftime('%H:%M') }}
+                            </td>
+
+                            <td>{{ record.status }}</td>
+
+                            <td>{{ record.staff_name }}</td>
+
+                            <td>{{ record.note or '-' }}</td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <p>No medication history available.</p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Add Resident | CareMed{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h1>Add New Resident</h1>
+    <p>Enter the resident's information below.</p>
+
+    <form method="POST">
+
+        <label>Resident Name</label>
+        <input type="text" name="name"
+               placeholder="Enter full name" required>
+
+        <label>Age</label>
+        <input type="number" name="age"
+               min="1" max="120"
+               placeholder="Enter age">
+
+        <label>Room Number</label>
+        <input type="text" name="room_number"
+               placeholder="Enter room number">
+
+        <label>Contact Number</label>
+        <input type="text" name="contact"
+               placeholder="Enter contact number">
+
+        <label>Additional Notes</label>
+        <textarea name="notes"
+                  placeholder="Enter additional information"></textarea>
+
+        <button type="submit">Save Resident</button>
+
+        <a href="{{ url_for('dashboard') }}" class="secondary-btn">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
